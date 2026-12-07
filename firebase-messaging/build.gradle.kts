@@ -184,6 +184,14 @@ kotlin {
     }
 }
 
+// commonTest only has the abstract FirebaseMessagingTest. Android and Apple subclass it, but the
+// JVM implementation is all TODO() and JS needs a browser with a messaging service worker, so JVM
+// and JS have no tests. Gradle 9 fails a test task that finds none; for these that is expected.
+tasks.withType<AbstractTestTask>()
+    .matching { it.name == "jvmTest" || it.name.startsWith("js") }
+    .configureEach { failOnNoDiscoveredTests = false }
+
+
 mavenPublishing {
     publishToMavenCentral(automaticRelease = true)
     signAllPublications()
